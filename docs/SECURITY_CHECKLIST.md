@@ -35,10 +35,10 @@ Executar para o domínio canônico, o domínio alternativo e o endereço GitHub 
 | Verificação | Critério de aprovação | Estado atual |
 |---|---|---|
 | HTTPS | todos os domínios e caminhos relevantes usam HTTPS; HTTP redireciona sem loop | `OK` observado: apex redireciona `301` para `https://www.vulquim.com.br/`; destino responde `200`. |
-| HSTS | `Strict-Transport-Security` presente no `200` do domínio canônico, com escopo compatível | `ATENÇÃO`: ausente na resposta observada. Não habilitar `includeSubDomains`/preload sem validar todos os subdomínios. |
+| HSTS | `Strict-Transport-Security` presente no `200` do domínio canônico, com escopo compatível | `ATENÇÃO`: presente em 25/12/2026, mas com `max-age=0; includeSubDomains`, o que desativa o HSTS na prática. Valor mantido como está no ar e registrado em `_headers`; decisão sobre um `max-age` real pendente. Não habilitar preload sem validar todos os subdomínios. |
 | Anti-clickjacking | `Content-Security-Policy: frame-ancestors ...` ou `X-Frame-Options` presente | `ATENÇÃO`: ausente na resposta observada. |
-| MIME sniffing | `X-Content-Type-Options: nosniff` | `ATENÇÃO`: ausente na resposta observada. |
-| Referer | `Referrer-Policy` restritiva | `ATENÇÃO`: ausente na resposta observada. |
+| MIME sniffing | `X-Content-Type-Options: nosniff` | `OK` observado em 25/12/2026 e registrado em `_headers`. |
+| Referer | `Referrer-Policy` restritiva | `OK` observado em 25/12/2026 (`strict-origin-when-cross-origin`) e registrado em `_headers`. |
 | Recursos do navegador | `Permissions-Policy` mínima | `ATENÇÃO`: ausente na resposta observada. |
 | CSP | CSP compatível com o HTML, script local e Analytics somente após consentimento | `ATENÇÃO`: ausente na resposta observada; definir depois de validar o carregamento de terceiros. |
 | CORS | `Access-Control-Allow-Origin` não deve ser aberto sem necessidade | `ATENÇÃO`: `*` foi observado; reavaliar se a hospedagem realmente precisa desse header. |
@@ -58,7 +58,7 @@ Executar para o domínio canônico, o domínio alternativo e o endereço GitHub 
 | SVG ativo | verificar scripts, eventos, `foreignObject`, `href` externo e URLs de script | `OK`: os quatro SVGs contêm somente `svg` e `path`. |
 | Source maps/debug | procurar `.map`, banners, stack trace, logs e flags de debug | `OK` no checkout revisado. |
 | Dependências/supply chain | procurar `package.json`, lockfiles, workflows e scripts de build | `NÃO APLICÁVEL`: site sem build e sem dependências versionadas. |
-| Headers no código | procurar CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy | `ATENÇÃO`: não há configuração no repositório; confirmar na publicação. |
+| Headers no código | procurar CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy | `ATENÇÃO`: `_headers` define `nosniff`, `Referrer-Policy` e HSTS (como no ar em 25/12/2026) e a CSP de `/Sonetom/demo/`; CSP global, anti-clickjacking e `Permissions-Policy` seguem ausentes. Confirmar se o painel da Cloudflare também define esses cabeçalhos, para evitar duplicidade. |
 | Analytics | verificar carregamento, consentimento, opt-out, finalidade, retenção e PII | `ATENÇÃO`: o gate local do Google Analytics permanece condicionado à escolha, mas a publicação injeta Cloudflare Insights fora do gate; finalidade, retenção, base legal e opt-out precisam ser confirmados no edge. |
 | LGPD | finalidade, base legal, transparência, minimização, retenção, opt-out e operador | `NÃO VERIFICADO`: a parte operacional/jurídica não está no checkout. |
 | ECA | verificar se há coleta ou recurso destinado/acessível a crianças/adolescentes | `NÃO APLICÁVEL` ao conteúdo atual sem formulário; reavaliar se houver coleta ou perfilamento. |
